@@ -1,0 +1,12 @@
+# Changelog
+
+## 1.0.0 - 2026-12-24
+
+### Features
+
+- First version: `custom:kubernetes-card` and `custom:kubernetes-mini-card`, for the two Kubernetes integrations of Home Assistant, the cluster found by itself
+- Pods that fail first, with the reason in plain words, the restarts or the wait
+- Workloads short of copies or stalled, failed jobs, certificates, volumes and pods that keep restarting
+- Nodes with a box per pod, their processor, their memory and what puts them under pressure
+- Namespaces with their workloads ready and what they use
+- Illustrated container ship header that follows the cluster, by day and by night
