@@ -45,7 +45,7 @@ export default {
   why_evicted: "Expulsé de son nœud",
   why_lost: "Son nœud ne répond plus",
   why_error: "Arrêté sur une erreur",
-  copies: "{a} copies prêtes sur {b}",
+  copies: "Copies prêtes : {a} sur {b}",
   stalled: "Mise à jour bloquée",
   job_failed: "Tâche en échec",
   job_failed_at: "Tâche en échec à {h}",

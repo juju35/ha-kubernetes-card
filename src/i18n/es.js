@@ -45,7 +45,7 @@ export default {
   why_evicted: "Expulsado de su nodo",
   why_lost: "Su nodo ya no responde",
   why_error: "Detenido por un error",
-  copies: "{a} de {b} copias listas",
+  copies: "Copias listas: {a} de {b}",
   stalled: "Actualización bloqueada",
   job_failed: "Tarea fallida",
   job_failed_at: "Tarea fallida a las {h}",

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- French, Spanish, Portuguese, Italian and Romanian: a single copy ready is no longer told in the plural
+
 ## 1.0.0 - 2026-12-24
 
 ### Features
