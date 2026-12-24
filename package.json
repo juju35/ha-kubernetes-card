@@ -1,0 +1,26 @@
+{
+  "name": "ha-kubernetes-card",
+  "version": "1.0.0",
+  "description": "Kubernetes card for Home Assistant: the pods that fail and why, the workloads short of copies, the nodes with their pods and their load.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juju35/ha-kubernetes-card.git"
+  },
+  "bugs": {
+    "url": "https://github.com/juju35/ha-kubernetes-card/issues"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs && node --check dist/kubernetes-card.js",
+    "test": "node --test test/*.test.mjs",
+    "screenshots": "npm run build && node scripts/screenshots/stills.mjs && node scripts/screenshots/animations.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "css-tree": "^3.2.1",
+    "playwright": "^1.66.1"
+  }
+}

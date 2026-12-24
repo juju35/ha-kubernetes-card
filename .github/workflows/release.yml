@@ -1,0 +1,130 @@
+name: Release
+
+# Releases are started by hand only (Actions -> Release -> Run workflow, or `gh workflow run release.yml`): no merge
+# publishes one, a feat or a fix included. The version of main is published when it has no tag yet.
+# The notes gather the CHANGELOG.md sections of every version since the previous tag, and the
+# release only follows a commit on which Lint, Validate and HACS Validation pass.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  lint:
+    uses: ./.github/workflows/lint.yml
+    permissions:
+      contents: read
+
+  validate:
+    uses: ./.github/workflows/validate.yml
+    permissions:
+      contents: read
+
+  hacs:
+    uses: ./.github/workflows/hacs.yml
+    permissions:
+      contents: read
+
+  build:
+    needs: [lint, validate, hacs]
+    # A manual run on another branch would publish its unmerged commit as the latest release.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Debian 12 container (Node 22 included): apt goes to the Debian mirrors, not the runner's Ubuntu ones,
+    # which kept failing. The job runs as root, hence no sudo below.
+    container: node:22-bookworm
+    # In a container, run steps default to sh (dash, no pipefail): keep bash.
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      exists: ${{ steps.version.outputs.exists }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The workspace is owned by another user than the container's root: let git work in it.
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          PREVIOUS="$(git tag -l 'v*' --sort=-v:refname | head -n 1)"
+          echo "previous=${PREVIOUS#v}" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "::notice::v$VERSION is already released: merge a version bump first"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies
+        if: steps.version.outputs.exists == 'false'
+        run: npm ci
+
+      # The browser tests (npm test) need Chromium: without it they fail hard in CI, and the release
+      # with them. The browser download is kept apart from its system libraries so the apt work sits
+      # in one time-boxed, retried step.
+      - name: Install Chromium for the browser tests
+        if: steps.version.outputs.exists == 'false'
+        run: npx playwright install chromium
+
+      - name: Install Chromium system deps
+        if: steps.version.outputs.exists == 'false'
+        timeout-minutes: 12
+        run: .github/scripts/install-browser-deps.sh
+
+      - name: Check build and notes
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          npm test
+          npm run check
+          .github/scripts/release-notes.sh "${{ steps.version.outputs.version }}" "${{ steps.version.outputs.previous }}" > notes.md
+          test -s notes.md
+
+      - name: Hand the files over to the release job
+        if: steps.version.outputs.exists == 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            dist/*.js
+            notes.md
+          if-no-files-found: error
+          retention-days: 1
+
+  # Only this job can write to the repository: it runs no code from it, nor any package, just the publication.
+  release:
+    needs: build
+    if: needs.build.outputs.exists == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Get the built files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+
+      - name: Publish release
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
+        with:
+          tag_name: v${{ needs.build.outputs.version }}
+          name: v${{ needs.build.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          files: dist/*.js
+          body_path: notes.md
+          make_latest: true
