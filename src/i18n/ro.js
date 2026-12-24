@@ -52,7 +52,7 @@ export default {
   why_evicted: "Evacuat de pe nod",
   why_lost: "Nodul său nu mai răspunde",
   why_error: "Oprit de o eroare",
-  copies: "{a} din {b} copii gata",
+  copies: "Copii gata: {a} din {b}",
   stalled: "Actualizare blocată",
   job_failed: "Sarcină eșuată",
   job_failed_at: "Sarcină eșuată la {h}",

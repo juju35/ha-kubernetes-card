@@ -45,7 +45,7 @@ export default {
   why_evicted: "Expulso do seu nó",
   why_lost: "O seu nó deixou de responder",
   why_error: "Parado por um erro",
-  copies: "{a} de {b} cópias prontas",
+  copies: "Cópias prontas: {a} de {b}",
   stalled: "Atualização bloqueada",
   job_failed: "Tarefa falhada",
   job_failed_at: "Tarefa falhada às {h}",

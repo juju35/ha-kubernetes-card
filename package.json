@@ -1,6 +1,6 @@
 {
   "name": "ha-kubernetes-card",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Kubernetes card for Home Assistant: the pods that fail and why, the workloads short of copies, the nodes with their pods and their load.",
   "repository": {
     "type": "git",
