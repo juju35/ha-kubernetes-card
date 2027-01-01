@@ -68,6 +68,7 @@ It works on top of either of the two Kubernetes integrations, and finds your clu
 - One of the integrations above, with the sensors of its pods and of its nodes enabled
 - For the processor and the memory: [metrics-server](https://github.com/kubernetes-sigs/metrics-server) in the cluster
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Via the Marketplace (recommended)
