@@ -5,7 +5,7 @@ import { clustersOf } from "./cluster-data.js";
 import { lang, t } from "./helpers.js";
 
 // Options on by default (left out of the YAML while on).
-export const ON_BY_DEFAULT = ["show_title", "show_subtitle", "show_nodes", "show_namespaces", "illustration", "zoom"];
+export const ON_BY_DEFAULT = ["show_title", "show_subtitle", "show_nodes", "show_namespaces", "illustration", "animations", "zoom"];
 export const DEFAULTS = { illustration_theme: "auto" };
 // The option whose name is said with another text of the card.
 const LABELS = { title: "ed_title" };
@@ -33,7 +33,7 @@ export class KubernetesCardEditor extends HTMLElement {
 
   _schema() {
     const tr = (k) => t(this._hass, this._config, k);
-    const toggles = ["show_title", "show_subtitle", "show_nodes", "show_namespaces", "illustration"];
+    const toggles = ["show_title", "show_subtitle", "show_nodes", "show_namespaces", "illustration", "animations"];
     if (this.constructor.mini) toggles.push("zoom");
     const clusters = [...clustersOf(this._hass).values()].map(({ id, name }) => ({ value: id, label: name || "Kubernetes" }));
     return [
